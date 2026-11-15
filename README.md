@@ -1,13 +1,41 @@
-# ERP Lavanda Prime
+# anil
 
-ERP próprio da Lavanda Prime Serviços Ltda (lojas Altiplano e Manaíra), substituindo o Tiny ERP (Olist).
+ERP da Lavanda Prime Serviços Ltda (lojas Altiplano e Manaíra). Substitui o Tiny ERP.
 
-## Escopo
-- **Financeiro (núcleo):** importação de OFX por conta (Banco Inter, Santander), conciliação com regras de categoria automática, contas a pagar/receber, transferências.
-- **DRE:** regime de caixa, por loja e consolidado, com os mesmos grupos do Balancete do Tiny (Prestação de serviço, Administrativas, Operacionais, Pessoal, Impostos, Marketing, Financeiras, Royalties, Retirada dos sócios).
-- **Compras e estoque de insumos:** importação de XML de NF-e, de-para fornecedor → produto (sem duplicar), saídas/contagem de estoque.
-- **Migração:** histórico completo do Tiny via backup (CSV + XML).
+O nome vem do anil, o azul que as lavanderias usavam para deixar o branco mais branco:
+aqui ele deixa as contas claras. Símbolo: a gota de anil, que desce pelo fio do menu até a tela aberta.
 
-## Banco de dados (Supabase / Postgres)
-- `supabase/001_schema_inicial.sql` — tabelas, views (`vw_dre_mensal`, `vw_saldo_estoque`) e RLS por empresa.
-- `supabase/002_seed_lavanda.sql` — empresa, lojas, contas e plano de categorias/grupos do DRE.
+## O que faz
+
+- **Conciliação bancária:** importa o OFX de cada conta (Inter, Santander, GetNet), reconhece a conta
+  pelo próprio arquivo, não duplica movimentos e sugere a categoria por regras ("Indice Construcoes" → Aluguel).
+- **Lançamentos:** tudo o que foi conciliado, mais os lançamentos manuais (caixa em dinheiro).
+- **DRE:** regime de caixa, mês a mês, consolidado ou por loja, com os grupos do antigo Balancete do Tiny.
+- **Painel:** resultado do mês, pendências de conciliação e para onde foi o dinheiro.
+
+## Como está montado
+
+| Parte | Onde |
+|---|---|
+| App (React + Vite) | este repositório, branch `main` |
+| Banco e login | Supabase, organização LavandaPrime (plano gratuito) |
+| Hospedagem | Cloudflare Pages, publicado a partir do branch `main` |
+
+Estrutura do banco em `supabase/` (`001_schema_inicial.sql`, `002_seed_lavanda.sql`).
+
+## Rodar localmente
+
+```bash
+npm install
+npm run dev
+```
+
+## Publicar (Cloudflare Pages)
+
+- Framework preset: Vite · Build command: `npm run build` · Build output directory: `dist`
+- O arquivo `public/_redirects` faz as rotas funcionarem ao recarregar a página.
+
+## Acesso de usuários
+
+Cada pessoa cria a conta no Supabase (Authentication → Users → Add user) e é vinculada à empresa em `membros`
+(papel `admin`, `operador` ou `leitura`).
