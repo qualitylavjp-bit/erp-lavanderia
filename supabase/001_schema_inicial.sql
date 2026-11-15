@@ -337,3 +337,7 @@ alter table nf_entrada_itens enable row level security;
 create policy nf_itens_membro on nf_entrada_itens for all to authenticated
   using (exists (select 1 from nf_entradas n where n.id = nf_entrada_id and eh_membro(n.empresa_id)))
   with check (exists (select 1 from nf_entradas n where n.id = nf_entrada_id and eh_membro(n.empresa_id)));
+
+-- Função usada pelo RLS: só usuários autenticados executam
+revoke execute on function public.eh_membro(uuid) from public, anon;
+grant execute on function public.eh_membro(uuid) to authenticated;
