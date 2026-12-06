@@ -40,7 +40,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setSession(data.session)
       setCarregando(false)
     })
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
+    const { data } = supabase.auth.onAuthStateChange((evento, s) => {
+      if (evento === 'PASSWORD_RECOVERY') sessionStorage.setItem('recuperacao', '1')
+      setSession(s)
+    })
     return () => data.subscription.unsubscribe()
   }, [])
 

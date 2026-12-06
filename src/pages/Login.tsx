@@ -7,6 +7,18 @@ export default function Login() {
   const [senha, setSenha] = useState('')
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const [recuperar, setRecuperar] = useState(false)
+  const [aviso, setAviso] = useState('')
+
+  async function enviarLink(e: FormEvent) {
+    e.preventDefault()
+    setEnviando(true)
+    setErro('')
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/senha' })
+    setEnviando(false)
+    if (error) setErro('Não foi possível enviar o link agora. Tente de novo em alguns minutos.')
+    else setAviso('Se este e-mail tiver acesso ao anil, chega em instantes um link para criar a senha nova. Confira também o spam.')
+  }
 
   async function entrar(e: FormEvent) {
     e.preventDefault()
@@ -31,20 +43,36 @@ export default function Login() {
         </div>
       </section>
       <section className="entrada-form">
-        <form onSubmit={entrar}>
-          <h1>Entrar</h1>
-          <label>
-            E-mail
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus autoComplete="email" />
-          </label>
-          <label>
-            Senha
-            <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} required autoComplete="current-password" />
-          </label>
-          {erro && <div className="erro" role="alert">{erro}</div>}
-          <button className="primario" disabled={enviando}>{enviando ? 'Entrando…' : 'Entrar'}</button>
-          <p className="suave pequeno">Acesso liberado pelo administrador da Lavanda Prime.</p>
-        </form>
+        {recuperar ? (
+          <form onSubmit={enviarLink}>
+            <h1>Esqueci a senha</h1>
+            <p className="suave" style={{ margin: 0 }}>Informe o seu e-mail. Enviamos um link para você criar uma senha nova.</p>
+            <label>
+              E-mail
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus autoComplete="email" />
+            </label>
+            {erro && <div className="erro" role="alert">{erro}</div>}
+            {aviso && <div className="sucesso" role="status">{aviso}</div>}
+            <button className="primario" disabled={enviando || !!aviso}>{enviando ? 'Enviando…' : 'Enviar link'}</button>
+            <button type="button" className="link" onClick={() => { setRecuperar(false); setAviso(''); setErro('') }}>Voltar para entrar</button>
+          </form>
+        ) : (
+          <form onSubmit={entrar}>
+            <h1>Entrar</h1>
+            <label>
+              E-mail
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus autoComplete="email" />
+            </label>
+            <label>
+              Senha
+              <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} required autoComplete="current-password" />
+            </label>
+            {erro && <div className="erro" role="alert">{erro}</div>}
+            <button className="primario" disabled={enviando}>{enviando ? 'Entrando…' : 'Entrar'}</button>
+            <button type="button" className="link" onClick={() => { setRecuperar(true); setErro('') }}>Esqueci minha senha</button>
+            <p className="suave pequeno">Acesso liberado pelo administrador da Lavanda Prime.</p>
+          </form>
+        )}
       </section>
     </div>
   )
